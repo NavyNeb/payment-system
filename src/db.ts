@@ -1,6 +1,6 @@
-import Database from 'better-sqlite3';
+import { DatabaseSync } from 'node:sqlite';
 
-export type DB = Database.Database;
+export type DB = DatabaseSync;
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
@@ -25,16 +25,34 @@ CREATE INDEX IF NOT EXISTS idx_payments_user ON payments (user_id, created_at DE
 `;
 
 /**
- * Ouvre (et initialise) la base SQLite.
+ * Ouvre (et initialise) la base SQLite (module `node:sqlite`, intégré à Node : rien à compiler).
  * - WAL : lecteurs et écrivain ne se bloquent pas mutuellement.
  * - busy_timeout : un second processus attend le verrou d'écriture au lieu d'échouer.
  * - foreign_keys : intégrité référentielle (désactivée par défaut dans SQLite).
  */
 export function openDatabase(path = ':memory:'): DB {
-  const db = new Database(path);
-  db.pragma('journal_mode = WAL');
-  db.pragma('foreign_keys = ON');
-  db.pragma('busy_timeout = 5000');
+  const db = new DatabaseSync(path);
+  db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
   db.exec(SCHEMA);
   return db;
+}
+
+/**
+ * Exécute `fn` dans une transaction `BEGIN IMMEDIATE` : le verrou d'écriture est pris dès le
+ * début (y compris entre processus). COMMIT si `fn` réussit, ROLLBACK complet si elle lève.
+ */
+export function immediateTransaction<T>(db: DB, fn: () => T): T {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const result = fn();
+    db.exec('COMMIT');
+    return result;
+  } catch (err) {
+    try {
+      db.exec('ROLLBACK');
+    } catch {
+      /* la transaction a déjà été annulée par SQLite */
+    }
+    throw err;
+  }
 }

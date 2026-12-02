@@ -160,7 +160,7 @@ describe('Scénario D : demandes simultanées', () => {
     // la somme des paiements réussis == total débité
     const { total } = ctx.db
       .prepare("SELECT COALESCE(SUM(amount), 0) AS total FROM payments WHERE status = 'SUCCESS'")
-      .get() as { total: number };
+      .get() as unknown as { total: number };
     expect(total).toBe(100_000);
   });
 
@@ -197,7 +197,7 @@ describe('Scénario D : demandes simultanées', () => {
       expect(results.filter((r) => r.status === 'FAILED')).toHaveLength(5);
 
       const check = openDatabase(dbPath);
-      const user = check.prepare('SELECT balance FROM users WHERE id = ?').get('frank') as {
+      const user = check.prepare('SELECT balance FROM users WHERE id = ?').get('frank') as unknown as {
         balance: number;
       };
       expect(user.balance).toBe(0);

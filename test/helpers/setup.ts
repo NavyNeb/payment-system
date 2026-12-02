@@ -31,4 +31,4 @@ export const balanceOf = async (ctx: Ctx, id: string): Promise<number> =>
   (await ctx.app.inject({ method: 'GET', url: `/users/${id}/balance` })).json().balance;
 
 export const countPayments = (ctx: Ctx): number =>
-  (ctx.db.prepare('SELECT COUNT(*) n FROM payments').get() as { n: number }).n;
+  (ctx.db.prepare('SELECT COUNT(*) n FROM payments').get() as unknown as { n: number }).n;

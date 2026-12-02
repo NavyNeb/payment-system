@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { DB } from '../db.js';
+import { immediateTransaction, type DB } from '../db.js';
 import {
   PaymentNotFoundError,
   ReferenceConflictError,
@@ -141,7 +141,7 @@ export class PaymentService {
     try {
       this.stmts.insertUser.run({ id, name, balance, createdAt: new Date().toISOString() });
     } catch (err) {
-      if ((err as { code?: string }).code === 'SQLITE_CONSTRAINT_PRIMARYKEY') {
+      if (/UNIQUE constraint failed: users\.id/.test((err as Error).message)) {
         throw new UserAlreadyExistsError(id);
       }
       throw err;
@@ -156,7 +156,7 @@ export class PaymentService {
 
   getPayment(reference: unknown): Payment {
     const ref = parseReference(reference);
-    const row = this.stmts.getPayment.get(ref) as PaymentRow | undefined;
+    const row = this.stmts.getPayment.get(ref) as unknown as PaymentRow | undefined;
     if (!row) throw new PaymentNotFoundError(ref);
     return toPayment(row);
   }
@@ -166,8 +166,8 @@ export class PaymentService {
     this.requireUser(id);
     const limit = Math.min(Math.max(opts.limit ?? 20, 1), 100);
     const offset = Math.max(opts.offset ?? 0, 0);
-    const rows = this.stmts.listPayments.all(id, limit, offset) as PaymentRow[];
-    const { n } = this.stmts.countPayments.get(id) as { n: number };
+    const rows = this.stmts.listPayments.all(id, limit, offset) as unknown as PaymentRow[];
+    const { n } = this.stmts.countPayments.get(id) as unknown as { n: number };
     return { userId: id, total: n, limit, offset, items: rows.map(toPayment) };
   }
 
@@ -175,7 +175,7 @@ export class PaymentService {
    * Effectue un paiement.
    *
    * Tout se passe dans UNE transaction `BEGIN IMMEDIATE` (verrou d'écriture pris dès le début,
-   * y compris entre processus) : soit tout est validé, soit rien ne l'est.
+   * y compris entre processus, voir immediateTransaction) : soit tout est validé, soit rien ne l'est.
    *
    *  1. référence déjà connue ?  -> rejeu idempotent (aucun débit) ou conflit si le contenu diffère
    *  2. création du paiement en PENDING
@@ -190,8 +190,8 @@ export class PaymentService {
     const reference = parseReference(raw.reference);
     const description = parseOptionalText(raw.description, 'description');
 
-    const run = this.db.transaction((): PayResult => {
-      const existing = this.stmts.getPayment.get(reference) as PaymentRow | undefined;
+    return immediateTransaction(this.db, (): PayResult => {
+      const existing = this.stmts.getPayment.get(reference) as unknown as PaymentRow | undefined;
       if (existing) {
         if (existing.user_id !== userId || existing.amount !== amount) {
           throw new ReferenceConflictError(reference);
@@ -204,7 +204,7 @@ export class PaymentService {
       const now = new Date().toISOString();
       this.stmts.insertPayment.run({ reference, userId, amount, description, now });
 
-      const debited = this.stmts.debit.run({ userId, amount }).changes === 1;
+      const debited = Number(this.stmts.debit.run({ userId, amount }).changes) === 1;
       if (!debited) {
         this.stmts.setStatus.run({ reference, status: 'FAILED', reason: INSUFFICIENT_FUNDS, now });
         return { payment: this.readPayment(reference), replayed: false };
@@ -215,16 +215,14 @@ export class PaymentService {
       this.stmts.setStatus.run({ reference, status: 'SUCCESS', reason: null, now });
       return { payment: this.readPayment(reference), replayed: false };
     });
-
-    return run.immediate();
   }
 
   private readPayment(reference: string): Payment {
-    return toPayment(this.stmts.getPayment.get(reference) as PaymentRow);
+    return toPayment(this.stmts.getPayment.get(reference) as unknown as PaymentRow);
   }
 
   private requireUser(id: string): User {
-    const row = this.stmts.getUser.get(id) as UserRow | undefined;
+    const row = this.stmts.getUser.get(id) as unknown as UserRow | undefined;
     if (!row) throw new UserNotFoundError(id);
     return toUser(row);
   }
