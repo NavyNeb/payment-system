@@ -20,6 +20,7 @@
     "fastify": "^5.12.8"
   },
   "devDependencies": {
+    "@apidevtools/swagger-parser": "^13.1.0",
     "@types/node": "^26.6.11",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
