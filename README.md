@@ -34,7 +34,7 @@ Variables d'environnement (toutes optionnelles) :
 
 ## Lancer les tests automatisés
 ```bash
-npm test             # 31 tests : scénarios A à E, validation, API, concurrence multi-processus
+npm test             # 44 tests : scénarios A à E, validation, API, conformité OpenAPI/HTTP, concurrence multi-processus
 npm run typecheck
 ```
 
@@ -82,6 +82,7 @@ curl -s $B/users/alice/balance      # jamais négatif
 
 Les erreurs ont toujours la forme `{ "error": { "code": "...", "message": "..." } }`.
 Le détail du fonctionnement et des choix techniques est dans [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Le rapport de tests (résultats, captures du navigateur, test de panne, conformité) est dans [`docs/RAPPORT_DE_TESTS.md`](docs/RAPPORT_DE_TESTS.md) (version PDF : [`docs/RAPPORT_DE_TESTS.pdf`](docs/RAPPORT_DE_TESTS.pdf)).
 
 ## Structure
 ```
@@ -93,4 +94,5 @@ src/
   services/payment-service.ts  logique métier et transaction de paiement
 test/                          scénarios A–E, API, test multi-processus
 docs/ARCHITECTURE.md           fonctionnement et choix techniques
+docs/RAPPORT_DE_TESTS.md/.pdf  rapport de tests
 ```
