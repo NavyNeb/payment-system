@@ -13,7 +13,7 @@ Client HTTP ──> Fastify (app.ts) ──> PaymentService ──> SQLite (tran
 | Choix | Raison |
 |---|---|
 | TypeScript + Fastify | Typage strict, validation par schéma JSON, Swagger intégré, démarrage rapide. |
-| SQLite (`better-sqlite3`) | Vraies transactions ACID, contraintes d'intégrité, zéro installation pour le relecteur. |
+| SQLite via `node:sqlite` (intégré à Node) | Vraies transactions ACID, contraintes d'intégrité, aucune dépendance native à compiler (pas de Visual Studio/C++ sur Windows) ni de base à installer. |
 | Montants en **entiers** | Le FCFA n'a pas de décimales : pas de flottant, donc aucune erreur d'arrondi. Aucune coercition (`"1000"` et `10.5` sont refusés). |
 | Pas de framework d'ORM | Peu de SQL, et le SQL explicite rend les garanties (débit conditionnel, transaction) visibles. |
 

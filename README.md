@@ -4,10 +4,10 @@ API REST de paiement (TypeScript, Fastify, SQLite). Des utilisateurs ont un sold
 **atomiques, idempotents et sûrs en cas de concurrence**.
 
 ## Prérequis
-- Node.js **20 ou plus** (développé et testé avec Node 22)
+- Node.js **22.13 ou plus** (testé avec Node 22)
 - npm
 
-Aucune base de données à installer : SQLite est embarquée (`better-sqlite3`, binaire précompilé).
+Aucune base de données à installer et **rien à compiler** : SQLite est intégré à Node (module `node:sqlite`). Un avertissement « ExperimentalWarning: SQLite » au démarrage est normal.
 
 ## Installation et exécution
 ```bash
