@@ -27,6 +27,11 @@ Variables d'environnement (toutes optionnelles) :
 
 **Documentation interactive Swagger : http://localhost:3000/docs** (spec OpenAPI : `/docs/json`).
 
+## Dépannage
+- **`EBADENGINE` / `Required: {"node":">=22.13"}`** : votre version de Node est trop ancienne. Installez Node 22 ou plus (`node -v` pour vérifier), puis relancez `npm install`. Le projet utilise le module `node:sqlite`, intégré à Node à partir de la 22.13.
+- **Aucune compilation ni Visual Studio / Python nécessaires** : le projet n'a aucune dépendance native.
+- **Port déjà utilisé** : `PORT=3001 npm start` (PowerShell : `$env:PORT=3001; npm start`).
+
 ## Lancer les tests automatisés
 ```bash
 npm test             # 31 tests : scénarios A à E, validation, API, concurrence multi-processus
