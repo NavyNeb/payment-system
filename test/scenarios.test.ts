@@ -203,7 +203,7 @@ describe('Scénario D : demandes simultanées', () => {
       expect(user.balance).toBe(0);
       check.close();
     } finally {
-      rmSync(dir, { recursive: true, force: true });
+      rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     }
   });
 });

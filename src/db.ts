@@ -32,7 +32,9 @@ CREATE INDEX IF NOT EXISTS idx_payments_user ON payments (user_id, created_at DE
  */
 export function openDatabase(path = ':memory:'): DB {
   const db = new DatabaseSync(path);
-  db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
+  // busy_timeout EN PREMIER : le passage en WAL et la création du schéma prennent eux aussi un verrou,
+  // et plusieurs processus peuvent ouvrir la base en même temps.
+  db.exec('PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   db.exec(SCHEMA);
   return db;
 }
