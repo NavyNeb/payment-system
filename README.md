@@ -99,3 +99,5 @@ docs/RAPPORT_DE_TESTS.md/.pdf  rapport de tests
 
 ## Utilisation de l'IA
 Conformément à l'énoncé (§5, « l'utilisation d'outils d'intelligence artificielle est autorisée »), ce projet a été réalisé avec l'aide d'un outil d'IA : **Claude Code** (Anthropic). Il a été utilisé pour la conception, l'écriture du code, des tests automatisés et de la documentation, ainsi que pour exécuter les vérifications décrites dans le [rapport de tests](docs/RAPPORT_DE_TESTS.md). Les choix techniques et leurs justifications sont détaillés dans [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+Les choix techniques (TypeScript et Fastify, stockage SQLite, API REST sans interface web, documentation Swagger) ont été arrêtés par moi, parmi les options proposées par l'outil. J'ai relu et vérifié l'ensemble du code, des tests et de la documentation.
